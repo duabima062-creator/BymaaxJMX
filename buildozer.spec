@@ -18,6 +18,9 @@ fullscreen = 0
 android.permissions = INTERNET
 
 android.api = 35
+android.sdk = 35
+android.ndk = 27c
+android.build_tools = 35.0.00
 android.minapi = 23
 android.archs = arm64-v8a
 
