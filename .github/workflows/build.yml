@@ -25,6 +25,30 @@ jobs:
             libncursesw5-dev cmake \
             libffi-dev libssl-dev
 
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: ''
+
+      - name: Install stable Android packages
+        run: |
+          sdkmanager --sdk_root="$ANDROID_HOME" --install \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
+
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" \
+            -type f -name sdkmanager | head -n 1)
+
+          test -n "$SDKMANAGER"
+
+          mkdir -p "$ANDROID_HOME/tools/bin"
+          ln -sf "$SDKMANAGER" "$ANDROID_HOME/tools/bin/sdkmanager"
+
+          mkdir -p "$HOME/.buildozer/android/platform"
+          ln -s "$ANDROID_HOME" \
+            "$HOME/.buildozer/android/platform/android-sdk"
+
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
@@ -33,7 +57,7 @@ jobs:
       - name: Install Buildozer
         run: |
           pip install --upgrade pip
-          pip install buildozer cython
+          pip install buildozer "Cython<3"
 
       - name: Build APK
         run: |
