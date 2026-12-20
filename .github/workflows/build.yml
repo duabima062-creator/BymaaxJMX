@@ -54,7 +54,12 @@ jobs:
             rm -rf "$HOME/.buildozer/android/platform/android-sdk"
           fi
           ln -s "$ANDROID_HOME" "$HOME/.buildozer/android/platform/android-sdk"
-          ls "$HOME/.buildozer/android/platform/android-sdk/build-tools"
+
+          SDK="$HOME/.buildozer/android/platform/android-sdk"
+          mkdir -p "$SDK/tools/bin"
+          ln -sf "$SDK/cmdline-tools/16.0/bin/sdkmanager" "$SDK/tools/bin/sdkmanager"
+
+          ls -l "$SDK/tools/bin/sdkmanager"
 
       - name: Setup Python
         uses: actions/setup-python@v5
