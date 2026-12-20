@@ -47,6 +47,15 @@ jobs:
             "platforms;android-35" \
             "build-tools;35.0.0"
 
+      - name: Link Android SDK for Buildozer
+        run: |
+          mkdir -p "$HOME/.buildozer/android/platform"
+          if [ -e "$HOME/.buildozer/android/platform/android-sdk" ] || [ -L "$HOME/.buildozer/android/platform/android-sdk" ]; then
+            rm -rf "$HOME/.buildozer/android/platform/android-sdk"
+          fi
+          ln -s "$ANDROID_HOME" "$HOME/.buildozer/android/platform/android-sdk"
+          ls "$HOME/.buildozer/android/platform/android-sdk/build-tools"
+
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
