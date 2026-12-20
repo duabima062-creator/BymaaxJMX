@@ -18,9 +18,8 @@ fullscreen = 0
 android.permissions = INTERNET
 
 android.api = 35
-android.sdk = 35
 android.ndk = 27c
-android.build_tools = 35.0.00
+android.build_tools_version = 35.0.0
 android.minapi = 23
 android.archs = arm64-v8a
 
@@ -30,4 +29,5 @@ android.accept_sdk_license = True
 
 log_level = 2
 warn_on_root = 1
+
 
