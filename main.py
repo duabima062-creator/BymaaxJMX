@@ -121,6 +121,7 @@ class BymaaxApp(App):
 
         self.history = []
         self.busy = False
+        self.stream_bubble = None
         self.history_file = os.path.join(
             self.user_data_dir, "history.json"
         )
@@ -383,20 +384,15 @@ class BymaaxApp(App):
             )
 
     def update_stream(self, answer):
-        if not hasattr(self, "stream_bubble") or self.stream_bubble is None:
+        if self.stream_bubble is None:
             self.stream_bubble = ChatBubble("", False)
             self.chat.add_widget(self.stream_bubble)
 
         self.stream_bubble.message_label.text = answer
         self.stream_bubble.message_label.texture_update()
 
-        Clock.schedule_once(
-            lambda dt: setattr(self.scroll, "scroll_y", 0),
-            0
-        )
-
     def finish_stream(self, answer):
-        if self.stream_bubble:
+        if self.stream_bubble is not None:
             self.stream_bubble.message_label.text = answer
             self.stream_bubble.message_label.texture_update()
 
