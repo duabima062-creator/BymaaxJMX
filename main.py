@@ -83,6 +83,24 @@ class ChatBubble(BoxLayout):
             text_size=(Window.width * 0.72, None)
         ))
 
+        self.message_label = Label(
+            text=message,
+            color=(1, 1, 1, 1),
+            font_size=dp(15),
+            size_hint_y=None,
+            halign="left",
+            valign="top",
+            text_size=(Window.width * 0.72, None)
+        )
+
+        self.add_widget(self.message_label)
+
+        self.message_label.bind(
+            texture_size=lambda widget, size:
+            setattr(widget, "height", size[1])
+        )
+
+        self.message_label.texture_update()
         self.children[0].bind(
             texture_size=lambda widget, size:
             setattr(widget, "height", size[1])
@@ -291,14 +309,17 @@ class BymaaxApp(App):
             {"role": "system", "content": SYSTEM_PROMPT}
         ]
 
-        messages.extend(self.history[-12:])
+        messages.extend(self.history[-8:])
 
         payload = {
             "model": "local-model",
             "messages": messages,
             "temperature": 0.4,
-            "max_tokens": 512
+            "max_tokens": 256,
+            "stream": True
         }
+
+        answer = ""
 
         try:
             data = json.dumps(payload).encode("utf-8")
@@ -316,11 +337,34 @@ class BymaaxApp(App):
                 request,
                 timeout=600
             ) as response:
-                result = json.loads(
-                    response.read().decode("utf-8")
-                )
 
-            answer = result["choices"][0]["message"]["content"]
+                for line in response:
+                    line = line.decode("utf-8").strip()
+
+                    if not line.startswith("data: "):
+                        continue
+
+                    chunk = line[6:]
+
+                    if chunk == "[DONE]":
+                        break
+
+                    result = json.loads(chunk)
+
+                    content = result["choices"][0]["delta"].get(
+                        "content", ""
+                    )
+
+                    if content:
+                        answer += content
+
+                        Clock.schedule_once(
+                            lambda dt, a=answer:
+                            self.update_stream(a)
+                        )
+
+            if not answer:
+                raise Exception("AI tidak memberikan respons.")
 
             self.history.append({
                 "role": "assistant",
@@ -330,13 +374,35 @@ class BymaaxApp(App):
             self.save_history()
 
             Clock.schedule_once(
-                lambda dt: self.show_answer(answer)
+                lambda dt: self.finish_stream(answer)
             )
 
         except Exception as error:
             Clock.schedule_once(
-                lambda dt: self.show_error(str(error))
+                lambda dt, e=str(error): self.show_error(e)
             )
+
+    def update_stream(self, answer):
+        if not hasattr(self, "stream_bubble") or self.stream_bubble is None:
+            self.stream_bubble = ChatBubble("", False)
+            self.chat.add_widget(self.stream_bubble)
+
+        self.stream_bubble.message_label.text = answer
+        self.stream_bubble.message_label.texture_update()
+
+        Clock.schedule_once(
+            lambda dt: setattr(self.scroll, "scroll_y", 0),
+            0
+        )
+
+    def finish_stream(self, answer):
+        if self.stream_bubble:
+            self.stream_bubble.message_label.text = answer
+            self.stream_bubble.message_label.texture_update()
+
+        self.stream_bubble = None
+        self.finish_request()
+
 
     def show_answer(self, answer):
         self.add_bubble(answer, False)
